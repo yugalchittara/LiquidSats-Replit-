@@ -1,18 +1,20 @@
 import { useState, useEffect } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { queryClient } from "@/lib/queryClient";
 import { LTVSlider } from "./LTVSlider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { insertLoanRequestSchema } from "@shared/schema";
 
-const formSchema = insertLoanRequestSchema.extend({
+const formSchema = z.object({
+  borrowerId: z.string().default("current-user-wallet"),
+  collateralToken: z.string().default("BTC"),
+  loanToken: z.string().default("USDT"),
+  status: z.string().default("pending"),
+  liquidationThreshold: z.string().default("85.00"),
   borrowAmount: z.string().min(1, "Borrow amount is required"),
   duration: z.string().min(1, "Duration is required"),
   apr: z.string().min(1, "APR is required"),
@@ -53,63 +55,35 @@ export function LoanRequestForm() {
     }
   }, [borrowAmount, ltvRatio]);
 
-  const calculateLoanDetails = async (amount: number, ltv: number) => {
-    try {
-      const response = await fetch("/api/calculate-loan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, ltvRatio: ltv }),
-      });
-      
-      if (response.ok) {
-        const details = await response.json();
-        setLoanDetails(details);
-      }
-    } catch (error) {
-      console.error("Failed to calculate loan details:", error);
-    }
+  const calculateLoanDetails = (amount: number, ltv: number) => {
+    const btcPrice = 65000; // Mock BTC price
+    const ltvDecimal = ltv / 100;
+    const collateralValueNeeded = amount / ltvDecimal;
+    const btcCollateralNeeded = collateralValueNeeded / btcPrice;
+    
+    setLoanDetails({
+      maxBorrowable: amount,
+      liquidationThreshold: 85,
+      btcCollateralNeeded: btcCollateralNeeded.toFixed(8),
+      collateralValueNeeded: collateralValueNeeded.toFixed(2),
+    });
   };
 
-  const createLoanRequestMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof formSchema>) => {
-      const requestData = {
-        ...data,
-        amount: data.borrowAmount,
-        duration: parseInt(data.duration),
-        ltvRatio: ltvRatio.toString(),
-        collateralAmount: loanDetails?.btcCollateralNeeded || "0",
-      };
-      
-      const response = await fetch("/api/loan-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestData),
-      });
-      
-      if (!response.ok) throw new Error("Failed to create loan request");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/loan-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    setIsSubmitting(true);
+    
+    // Simulate API call delay
+    setTimeout(() => {
       form.reset();
       setLoanDetails(null);
+      setIsSubmitting(false);
       toast({
         title: "Success",
         description: "Loan request created successfully!",
       });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to create loan request. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    createLoanRequestMutation.mutate(data);
+    }, 1500);
   };
 
   return (
@@ -244,11 +218,11 @@ export function LoanRequestForm() {
             {/* Submit Button */}
             <Button
               type="submit"
-              disabled={createLoanRequestMutation.isPending}
+              disabled={isSubmitting}
               className="w-full bg-primary-orange hover:bg-primary-orange-dark text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200 btn-hover"
               data-testid="button-submit-loan-request"
             >
-              {createLoanRequestMutation.isPending ? "Submitting..." : "Submit Loan Request"}
+              {isSubmitting ? "Submitting..." : "Submit Loan Request"}
             </Button>
           </form>
         </Form>

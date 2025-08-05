@@ -1,60 +1,36 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
+import { useState } from "react";
 import { TokenIcon } from "./TokenIcon";
 import { StatusBadge } from "./StatusBadge";
 import { Info, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import type { LoanOffer } from "@shared/schema";
+import { mockLoanOffers, type LoanOffer } from "@/data/mockData";
 
 export function LoanOffersTable() {
   const { toast } = useToast();
-  
-  const { data: offers, isLoading } = useQuery<LoanOffer[]>({
-    queryKey: ["/api/loan-offers"],
-  });
+  const [offers, setOffers] = useState<LoanOffer[]>(mockLoanOffers);
+  const [isAccepting, setIsAccepting] = useState<string | null>(null);
 
-  const acceptOfferMutation = useMutation({
-    mutationFn: async (offerId: string) => {
-      const response = await fetch(`/api/loan-offers/${offerId}/accept`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lenderId: "current-user-id" }), // This would come from wallet connection
-      });
-      if (!response.ok) throw new Error("Failed to accept offer");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/loan-offers"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+  const handleAcceptOffer = async (offerId: string) => {
+    setIsAccepting(offerId);
+    
+    // Simulate API call delay
+    setTimeout(() => {
+      setOffers(prev => 
+        prev.map(offer => 
+          offer.id === offerId 
+            ? { ...offer, status: "filled" }
+            : offer
+        )
+      );
+      
+      setIsAccepting(null);
       toast({
         title: "Success",
         description: "Loan offer accepted successfully!",
       });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to accept loan offer. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  if (isLoading) {
-    return (
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-        <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded mb-4 w-48"></div>
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-16 bg-gray-100 rounded"></div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+    }, 1000);
+  };
 
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
@@ -158,12 +134,12 @@ export function LoanOffersTable() {
                 </td>
                 <td className="px-4 py-4">
                   <Button
-                    onClick={() => acceptOfferMutation.mutate(offer.id)}
-                    disabled={acceptOfferMutation.isPending || offer.status !== "active"}
+                    onClick={() => handleAcceptOffer(offer.id)}
+                    disabled={isAccepting === offer.id || offer.status !== "active"}
                     className="bg-primary-orange hover:bg-primary-orange-dark text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 btn-hover"
                     data-testid={`button-accept-${offer.id}`}
                   >
-                    {acceptOfferMutation.isPending ? "Accepting..." : "Accept"}
+                    {isAccepting === offer.id ? "Accepting..." : "Accept"}
                   </Button>
                 </td>
               </tr>
