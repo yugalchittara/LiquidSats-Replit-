@@ -9,28 +9,32 @@ export default function ExplorePage() {
       title: "Total Loan Requests",
       value: "347",
       change: "+23 this week",
-      icon: BarChart3,
+      icon: <BarChart3 className="w-5 h-5 text-blue-600" />,
+      iconBgColor: "bg-blue-100",
       trend: "up" as const
     },
     {
       title: "Total USDT Borrowed",
       value: "$4.2M",
       change: "+$580K this week",
-      icon: DollarSign,
+      icon: <DollarSign className="w-5 h-5 text-green-600" />,
+      iconBgColor: "bg-green-100",
       trend: "up" as const
     },
     {
       title: "Total wBTC Locked",
       value: "127.8 wBTC",
       change: "$12.4M value",
-      icon: Shield,
+      icon: <Shield className="w-5 h-5 text-orange-600" />,
+      iconBgColor: "bg-orange-100",
       trend: "neutral" as const
     },
     {
       title: "Avg APR / APY",
       value: "8.3% / 7.9%",
       change: "Borrow / Earn",
-      icon: TrendingUp,
+      icon: <TrendingUp className="w-5 h-5 text-purple-600" />,
+      iconBgColor: "bg-purple-100",
       trend: "neutral" as const
     }
   ];
@@ -78,9 +82,9 @@ export default function ExplorePage() {
             key={index}
             title={stat.title}
             value={stat.value}
-            change={stat.change}
+            subtitle={stat.change}
             icon={stat.icon}
-            trend={stat.trend}
+            iconBgColor={stat.iconBgColor}
           />
         ))}
       </div>
