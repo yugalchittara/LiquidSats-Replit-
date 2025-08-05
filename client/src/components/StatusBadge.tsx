@@ -1,35 +1,27 @@
+
 interface StatusBadgeProps {
   status: string;
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const getStatusConfig = (status: string) => {
+  const getStatusStyles = (status: string) => {
     switch (status.toLowerCase()) {
       case "active":
-        return { bg: "bg-success/10", text: "text-success", label: "Active" };
+        return "status-badge bg-green-50 text-green-700 border border-green-200";
       case "pending":
-        return { bg: "bg-warning/10", text: "text-warning", label: "Pending" };
+        return "status-badge bg-yellow-50 text-yellow-700 border border-yellow-200";
       case "filled":
-        return { bg: "bg-blue/10", text: "text-blue", label: "Filled" };
-      case "cancelled":
-        return { bg: "bg-danger/10", text: "text-danger", label: "Cancelled" };
-      case "repaid":
-        return { bg: "bg-success/10", text: "text-success", label: "Repaid" };
-      case "liquidated":
-        return { bg: "bg-danger/10", text: "text-danger", label: "Liquidated" };
+        return "status-badge bg-blue-50 text-blue-700 border border-blue-200";
+      case "expired":
+        return "status-badge bg-red-50 text-red-700 border border-red-200";
       default:
-        return { bg: "bg-gray-100", text: "text-gray-600", label: status };
+        return "status-badge bg-gray-50 text-gray-700 border border-gray-200";
     }
   };
 
-  const config = getStatusConfig(status);
-
   return (
-    <span 
-      className={`px-2 py-1 text-xs font-medium ${config.bg} ${config.text} rounded-full`}
-      data-testid={`badge-status-${status.toLowerCase()}`}
-    >
-      {config.label}
+    <span className={getStatusStyles(status)}>
+      {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );
 }

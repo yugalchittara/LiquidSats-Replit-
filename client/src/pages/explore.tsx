@@ -92,7 +92,7 @@ export default function ExplorePage() {
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Loan Volume Over Time Chart */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="card-enhanced p-8">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Loan Volume Over Time</h3>
           <div className="relative h-64 bg-gradient-to-t from-blue-50 to-transparent rounded-lg p-4">
             <div className="absolute inset-0 flex items-end justify-center">
@@ -130,7 +130,7 @@ export default function ExplorePage() {
         </div>
 
         {/* LTV Distribution Chart */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="card-enhanced p-8">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">LTV Distribution</h3>
           <div className="h-64 flex items-end justify-center space-x-4">
             <div className="flex flex-col items-center">
@@ -156,7 +156,7 @@ export default function ExplorePage() {
       {/* Bottom Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Loan Status Distribution */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="card-enhanced p-8">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Loan Status Distribution</h3>
           <div className="flex items-center justify-center mb-6">
             <div className="relative w-48 h-48">
@@ -198,7 +198,7 @@ export default function ExplorePage() {
         </div>
 
         {/* Platform Metrics */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="card-enhanced p-8">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Platform Metrics</h3>
           <div className="space-y-4">
             {platformMetrics.map((metric, index) => (
@@ -214,33 +214,43 @@ export default function ExplorePage() {
       </div>
 
       {/* Recent Platform Activity */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Platform Activity</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Loan ID</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Borrower</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Amount</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">LTV</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Status</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Time</th>
+      <div className="card-enhanced p-8">
+        <h3 className="text-display text-xl mb-6">Recent Platform Activity</h3>
+        <div className="overflow-hidden rounded-xl border border-gray-200/60">
+          <table className="table-modern">
+            <thead className="table-header-modern">
+              <tr>
+                <th className="table-header-cell">Loan ID</th>
+                <th className="table-header-cell">Borrower</th>
+                <th className="table-header-cell">Amount</th>
+                <th className="table-header-cell">LTV</th>
+                <th className="table-header-cell">Status</th>
+                <th className="table-header-cell">Time</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="bg-white">
               {recentActivity.map((activity) => (
-                <tr key={activity.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4 font-medium text-gray-800">{activity.id}</td>
-                  <td className="py-3 px-4 font-mono text-sm text-gray-600">{activity.borrower}</td>
-                  <td className="py-3 px-4 font-medium text-gray-800">{activity.amount}</td>
-                  <td className="py-3 px-4 text-gray-600">{activity.ltv}</td>
-                  <td className="py-3 px-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(activity.status)}`}>
+                <tr key={activity.id} className="table-row-modern">
+                  <td className="table-cell-modern">
+                    <span className="text-display text-numeric">{activity.id}</span>
+                  </td>
+                  <td className="table-cell-modern">
+                    <span className="text-numeric text-sm font-medium text-gray-700">{activity.borrower}</span>
+                  </td>
+                  <td className="table-cell-modern">
+                    <span className="text-display text-numeric">{activity.amount}</span>
+                  </td>
+                  <td className="table-cell-modern">
+                    <span className="text-display">{activity.ltv}</span>
+                  </td>
+                  <td className="table-cell-modern">
+                    <span className={`status-badge ${getStatusColor(activity.status)}`}>
                       {activity.status}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-sm text-gray-500">{activity.time}</td>
+                  <td className="table-cell-modern">
+                    <span className="text-body text-sm">{activity.time}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
