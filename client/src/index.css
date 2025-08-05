@@ -23,7 +23,7 @@
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
   --ring: hsl(20, 14.3%, 4.1%);
   --radius: 0.5rem;
-  
+
   /* LiquidSats specific colors */
   --primary-orange: hsl(17, 100%, 59%);
   --primary-orange-dark: hsl(17, 82%, 52%);
@@ -103,43 +103,43 @@
   .text-primary-orange {
     color: var(--primary-orange);
   }
-  
+
   .bg-primary-orange {
     background-color: var(--primary-orange);
   }
-  
+
   .bg-primary-orange-dark {
     background-color: var(--primary-orange-dark);
   }
-  
+
   .text-success {
     color: var(--success);
   }
-  
+
   .bg-success {
     background-color: var(--success);
   }
-  
+
   .text-warning {
     color: var(--warning);
   }
-  
+
   .bg-warning {
     background-color: var(--warning);
   }
-  
+
   .text-danger {
     color: var(--danger);
   }
-  
+
   .bg-danger {
     background-color: var(--danger);
   }
-  
+
   .text-blue {
     color: var(--blue);
   }
-  
+
   .bg-blue {
     background-color: var(--blue);
   }
@@ -167,22 +167,28 @@
   }
 
   .table-header-cell {
-    @apply px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider;
+    @apply px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider bg-gradient-to-r from-gray-50 to-gray-50/50;
     font-weight: 600;
     letter-spacing: 0.05em;
   }
 
   .table-row-modern {
-    @apply border-b border-gray-100/60 transition-all duration-200;
+    @apply border-b border-gray-100/60 hover:bg-gray-50/80 transition-all duration-200;
   }
 
   .table-row-modern:hover {
-    @apply bg-gray-50/30;
     transform: translateY(-0.5px);
   }
 
   .table-cell-modern {
-    @apply px-6 py-4 align-middle;
+    @apply px-6 py-5 text-sm;
+  }
+
+  /* Component-based table styling */
+  .table-header-cell {
+    @apply px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider bg-gradient-to-r from-gray-50 to-gray-50/50;
+    font-weight: 600;
+    letter-spacing: 0.05em;
   }
 
   /* Typography utilities */
